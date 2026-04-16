@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>AI Resume Analyzer</title>
+    <meta charset="UTF-8">
+</head>
+
+<body>
+
+    <h1>Upload your resume here</h1>
+
+    <input type="file" id="fileInput">
+    <button onclick="uploadResume()">Analyze</button>
+
+    <h2>Result:</h2>
+
+    <div id="result"></div>  <!-- changed from <pre> -->
+
+    <script>
+        async function uploadResume(){
+            const fileInput = document.getElementById('fileInput');
+            const file = fileInput.files[0];
+
+            let formData = new FormData();
+            formData.append('file', file);
+
+            const response = await fetch("http://127.0.0.1:8000/upload", {
+                method: 'POST',
+                body: formData
+            });
+
+            const data = await response.json();
+
+            // 🔥 SHOW CLEAN OUTPUT
+            document.getElementById("result").innerHTML = `
+                <h3>Skills:</h3>
+                <ul>${data.analysis.skills.map(s => `<li>${s}</li>`).join("")}</ul>
+
+                <h3>Missing Skills:</h3>
+                <ul>${data.analysis.missing_skills.map(s => `<li>${s}</li>`).join("")}</ul>
+
+                <h3>Suggestions:</h3>
+                <ul>${data.analysis.suggestions.map(s => `<li>${s}</li>`).join("")}</ul>
+            `;
+        }
+    </script>
+
+</body>
+</html>
